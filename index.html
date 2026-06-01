@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>双轮自平衡小车 — 项目文档</title>
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #2c3e50;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent2: #7c3aed;
+    --border: #e5e7eb;
+    --code-bg: #1e293b;
+    --code-text: #e2e8f0;
+    --tag-bg: #eff6ff;
+    --tag-text: #2563eb;
+    --warn-bg: #fef3c7;
+    --warn-text: #92400e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+
+  /* 导航栏 */
+  nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 2rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  nav .nav-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; height: 56px; gap: 1.5rem; }
+  nav .logo { font-weight: 700; font-size: 1.05rem; color: var(--accent); white-space: nowrap; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; transition: color .15s; }
+  nav a:hover { color: var(--accent); }
+
+  /* 主容器 */
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+  /* 标题区 */
+  .hero { background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%); color: #fff; padding: 3rem 2rem; border-radius: 16px; margin-bottom: 2rem; }
+  .hero h1 { font-size: 2.2rem; margin-bottom: 0.5rem; }
+  .hero p { opacity: 0.85; font-size: 1.1rem; }
+
+  /* 卡片 */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.8rem; margin-bottom: 1.5rem; }
+  .card h2 { font-size: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--accent); display: flex; align-items: center; gap: 0.5rem; }
+  .card h2 .num { background: var(--accent); color: #fff; width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; }
+  .card h3 { font-size: 1.15rem; margin: 1.2rem 0 0.6rem; color: var(--accent2); }
+  .card h4 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+
+  ul, ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+  li { margin: 0.25rem 0; }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1.2rem; font-size: 0.9rem; }
+  th { background: #f1f5f9; padding: 0.6rem 0.8rem; text-align: left; font-weight: 600; border: 1px solid var(--border); }
+  td { padding: 0.5rem 0.8rem; border: 1px solid var(--border); }
+  tr:hover td { background: #fafbfc; }
+
+  /* 代码块 */
+  pre { background: var(--code-bg); color: var(--code-text); padding: 1.2rem 1.5rem; border-radius: 10px; overflow-x: auto; margin: 0.8rem 0; font-size: 0.85rem; line-height: 1.6; }
+  code { font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace; }
+  .tag {
+    background: var(--code-bg);
+    color: #4ade80;
+    font-family: monospace;
+  }
+  .comment { color: #94a3b8; }
+  .keyword { color: #c084fc; }
+  .string { color: #fbbf24; }
+
+  /* 版本标签 */
+  .ver-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.8rem; margin: 1rem 0; }
+  .ver-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.2rem; transition: transform .15s, box-shadow .15s; }
+  .ver-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .ver-item .ver-num { font-size: 0.78rem; font-weight: 700; color: var(--accent); }
+  .ver-item .ver-name { font-weight: 600; margin: 0.2rem 0; }
+  .ver-item .ver-desc { font-size: 0.85rem; color: var(--muted); }
+
+  /* 技术栈标签 */
+  .tech-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+  .tech-tag { background: var(--tag-bg); color: var(--tag-text); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 500; }
+
+  /* 预算表特殊样式 */
+  .budget-summary { display: flex; gap: 1.5rem; flex-wrap: wrap; margin: 1rem 0; }
+  .budget-item { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 1rem 1.5rem; text-align: center; min-width: 140px; }
+  .budget-item.total { background: #eff6ff; border-color: #bfdbfe; }
+  .budget-item .amount { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .budget-item.total .amount { color: var(--accent2); }
+  .budget-item .label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* 架构图 */
+  .arch-tree { background: #fafbfc; border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem 1.5rem; font-family: monospace; font-size: 0.82rem; line-height: 1.8; white-space: pre; overflow-x: auto; }
+
+  /* 提示框 */
+  .tip { background: #fef9c3; border-left: 4px solid #eab308; padding: 1rem 1.2rem; border-radius: 0 8px 8px 0; margin: 1rem 0; }
+  .tip strong { color: #854d0e; }
+
+  /* 页脚 */
+  footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; }
+
+  /* 响应式 */
+  @media (max-width: 768px) {
+    nav { padding: 0 1rem; }
+    nav a { display: none; }
+    .container { padding: 1rem; }
+    .hero { padding: 2rem 1.2rem; }
+    .hero h1 { font-size: 1.5rem; }
+    .ver-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <span class="logo">⚡ 平衡车项目</span>
+    <a href="#overview">项目概述</a>
+    <a href="#roadmap">版本路线</a>
+    <a href="#steps">实施步骤</a>
+    <a href="#parts">购买清单</a>
+    <a href="#software">软件清单</a>
+    <a href="#notes">注意事项</a>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- 标题 -->
+<div class="hero">
+  <h1>双轮自平衡小车</h1>
+  <p>从理论建模到实物调试的完整机器人研发作品集</p>
+  <div class="tech-tags">
+    <span class="tech-tag" style="background:#dcfce7;color:#166534;">MATLAB</span>
+    <span class="tech-tag" style="background:#fef3c7;color:#92400e;">SolidWorks</span>
+    <span class="tech-tag" style="background:#dbeafe;color:#1e40af;">C</span>
+    <span class="tech-tag" style="background:#f3e8ff;color:#6b21a8;">C#</span>
+    <span class="tech-tag" style="background:#fce7f3;color:#9d174d;">STM32</span>
+  </div>
+</div>
+
+<!-- 一、项目概述 -->
+<div class="card" id="overview">
+  <h2>一、项目概述</h2>
+
+  <h3>1.1 项目简介</h3>
+  <p>双轮自平衡小车是一个两轮并排、车身竖直站立的移动机器人平台。通过传感器实时检测车体姿态，控制器驱动电机"追赶"重心，实现车体自平衡。该项目可持续扩展功能，适合作为完整的机械工程研发作品集。</p>
+
+  <h3>1.2 技术栈</h3>
+  <table>
+    <tr><th>软件</th><th>用途</th></tr>
+    <tr><td><strong>MATLAB</strong></td><td>动力学建模、LQR 控制器仿真、信号处理、系统辨识</td></tr>
+    <tr><td><strong>SolidWorks</strong></td><td>机械结构设计、3D 打印图纸输出、转动惯量计算</td></tr>
+    <tr><td><strong>C</strong></td><td>STM32 嵌入式固件（传感器采集、控制算法、通信）</td></tr>
+    <tr><td><strong>C#</strong></td><td>PC 上位机（数据可视化、在线调参、遥控面板）</td></tr>
+    <tr><td><strong>STM32CubeIDE</strong></td><td>STM32 固件编译烧录、CubeMX 引脚配置</td></tr>
+  </table>
+
+  <h3>1.3 硬件成本预算</h3>
+  <div class="budget-summary">
+    <div class="budget-item"><div class="amount">~25€</div><div class="label">电子元件</div></div>
+    <div class="budget-item"><div class="amount">~10€</div><div class="label">机械材料</div></div>
+    <div class="budget-item"><div class="amount">~10€</div><div class="label">工具（一次性）</div></div>
+    <div class="budget-item total"><div class="amount">~35-45€</div><div class="label">总计</div></div>
+  </div>
+</div>
+
+<!-- 二、版本路线图 -->
+<div class="card" id="roadmap">
+  <h2>二、版本路线图</h2>
+  <div class="ver-grid">
+    <div class="ver-item"><div class="ver-num">v1.0</div><div class="ver-name">基础自平衡</div><div class="ver-desc">通电后自动站起并保持直立不倒</div></div>
+    <div class="ver-item"><div class="ver-num">v2.0</div><div class="ver-name">遥控移动</div><div class="ver-desc">蓝牙遥控前进、后退、转向，C# 虚拟摇杆</div></div>
+    <div class="ver-item"><div class="ver-num">v3.0</div><div class="ver-name">自起摆</div><div class="ver-desc">平放在地从零晃动积蓄能量，自己站起</div></div>
+    <div class="ver-item"><div class="ver-num">v4.0</div><div class="ver-name">抗扰动与爬坡</div><div class="ver-desc">外部推力扰动抑制，小角度斜坡行驶</div></div>
+    <div class="ver-item"><div class="ver-num">v5.0</div><div class="ver-name">自主避障</div><div class="ver-desc">超声波传感器检测障碍，自动绕行</div></div>
+    <div class="ver-item"><div class="ver-num">v6.0</div><div class="ver-name">循迹行驶</div><div class="ver-desc">红外传感器循黑线，按预定路径行驶</div></div>
+    <div class="ver-item"><div class="ver-num">v7.0</div><div class="ver-name">视觉跟随</div><div class="ver-desc">摄像头识别彩色物体，自动跟踪目标</div></div>
+    <div class="ver-item"><div class="ver-num">v8.0</div><div class="ver-name">室内定位建图</div><div class="ver-desc">里程计+惯性导航，MATLAB 绘制轨迹</div></div>
+    <div class="ver-item"><div class="ver-num">v9.0</div><div class="ver-name">系统辨识自适应</div><div class="ver-desc">实验数据辨识参数，自适应控制器</div></div>
+    <div class="ver-item"><div class="ver-num">v10.0</div><div class="ver-name">自动回充</div><div class="ver-desc">低电量自动导航回充电站</div></div>
+  </div>
+</div>
+
+<!-- 三、版本 1.0 详细步骤 -->
+<div class="card" id="steps">
+  <h2>三、版本 1.0 详细步骤</h2>
+
+  <!-- 第 1 步 -->
+  <h3>第 1 步：MATLAB 动力学建模与仿真 <span style="font-weight:400;color:var(--muted);font-size:0.9rem;">（预计 1 周）</span></h3>
+
+  <h4>1.1 物理参数定义</h4>
+  <p>建立小车简化模型：两个同轴驱动轮 + 车身（视为刚体）。需要测量的物理量：</p>
+  <ul>
+    <li>轮子质量 <code>Mw</code>、半径 <code>r</code></li>
+    <li>车身质量 <code>Mb</code>、重心到轮轴距离 <code>L</code></li>
+    <li>车身绕轮轴的转动惯量 <code>Ib</code>（SolidWorks 可直接计算）</li>
+  </ul>
+
+  <h4>1.2 拉格朗日动力学推导</h4>
+  <p>系统有 3 个广义坐标：水平位移 x、车身倾角 θ、转向角 φ。代入拉格朗日方程 <code>L = T - V</code>，在小角度假设下线性化得到：</p>
+  <pre><span class="keyword">x_dot</span> = <span class="keyword">A</span> * <span class="keyword">x</span> + <span class="keyword">B</span> * <span class="keyword">u</span>
+
+其中：
+<span class="keyword">x</span> = [x, x_dot, θ, θ_dot]<span class="string">'</span>    <span class="comment">// 位移、速度、倾角、角速度</span>
+<span class="keyword">u</span> = 电机电压/力矩</pre>
+
+  <h4>1.3 LQR 控制器设计</h4>
+  <pre><span class="comment">% 物理参数（根据实际测量填入）</span>
+r = <span class="string">0.034</span>;      <span class="comment">% 轮子半径 (m)</span>
+Mw = <span class="string">0.027</span>;     <span class="comment">% 单个轮子质量 (kg)</span>
+Mb = <span class="string">0.3</span>;       <span class="comment">% 车身质量 (kg)</span>
+L = <span class="string">0.06</span>;       <span class="comment">% 重心到轮轴距离 (m)</span>
+g = <span class="string">9.81</span>;
+
+<span class="comment">% 构建 A、B 矩阵（从拉格朗日方程推导）</span>
+
+<span class="comment">% LQR 设计</span>
+Q = <span class="keyword">diag</span>([<span class="string">10</span>, <span class="string">1</span>, <span class="string">100</span>, <span class="string">1</span>]);   <span class="comment">% 重点关注倾角</span>
+R = <span class="string">1</span>;
+K = <span class="keyword">lqr</span>(A, B, Q, R);          <span class="comment">% 反馈增益 [K1 K2 K3 K4]</span>
+
+<span class="comment">% 离散化（对应 5ms 控制周期）</span>
+Ts = <span class="string">0.005</span>;
+sys = <span class="keyword">ss</span>(A-B*K, B, <span class="keyword">eye</span>(<span class="string">4</span>), <span class="string">0</span>);
+sysd = <span class="keyword">c2d</span>(sys, Ts);</pre>
+
+  <h4>1.4 Simulink 仿真验证</h4>
+  <p>搭建 Simulink 模型，给初始倾角 5°，观察状态响应曲线。目标：</p>
+  <ul>
+    <li>2 秒内恢复直立</li>
+    <li>超调不超过 20%</li>
+    <li>稳态误差接近零</li>
+  </ul>
+
+  <!-- 第 2 步 -->
+  <h3>第 2 步：SolidWorks 机械设计 <span style="font-weight:400;color:var(--muted);font-size:0.9rem;">（预计 3-5 天）</span></h3>
+
+  <h4>2.1 分层结构</h4>
+  <table>
+    <tr><th>层级</th><th>内容</th></tr>
+    <tr><td><strong>顶层</strong></td><td>STM32 主控板 + MPU6050 传感器</td></tr>
+    <tr><td><strong>中层</strong></td><td>TB6612 电机驱动模块 + 扩展模块预留位</td></tr>
+    <tr><td><strong>底层</strong></td><td>18650 电池盒（重物压低重心）</td></tr>
+    <tr><td><strong>轮子</strong></td><td>JGA25-370 电机附带橡胶轮</td></tr>
+  </table>
+
+  <h4>2.2 设计要点</h4>
+  <ol>
+    <li>底盘左右对称，确保质心在轮轴正上方</li>
+    <li>电池安装在最低位置，降低重心提高稳定性</li>
+    <li>预留扩展安装孔（超声波、摄像头、循迹模块）</li>
+    <li>MPU6050 安装面需保证水平</li>
+    <li>电机座联轴器配合 D 型轴</li>
+  </ol>
+
+  <!-- 第 3 步 -->
+  <h3>第 3 步：C 嵌入式固件开发 <span style="font-weight:400;color:var(--muted);font-size:0.9rem;">（预计 1-2 周）</span></h3>
+
+  <h4>3.1 系统架构</h4>
+  <div class="arch-tree">main.c
+├── 系统初始化 (SystemInit)
+│   ├── 时钟配置 (72MHz)
+│   ├── GPIO 初始化
+│   ├── 定时器 (TIM2 PWM / TIM3 编码器 / TIM4 5ms)
+│   ├── I2C 初始化 (MPU6050)
+│   ├── USART 初始化 (调试/上位机)
+│   └── 中断优先级配置
+│
+├── 主循环 while(1)
+│   ├── 状态机切换 (待机 / 平衡 / 故障保护)
+│   ├── 串口数据打包发送
+│   └── LED 状态指示
+│
+└── 定时器中断 (5ms, 最高优先级)
+    ├── MPU6050 读加速度 + 陀螺仪
+    ├── 互补滤波 → 倾角、角速度
+    ├── 编码器脉冲 → 轮速、位移
+    ├── LQR 控制律 → PWM 输出值
+    └── TB6612 PWM 输出</div>
+
+  <h4>3.2 关键代码</h4>
+  <p><strong>互补滤波：</strong></p>
+  <pre><span class="keyword">float</span> angle_pitch;
+<span class="keyword">float</span> dt = <span class="string">0.005f</span>;
+
+<span class="keyword">void</span> <span class="function">attitude_update</span>(<span class="keyword">float</span> acc_angle, <span class="keyword">float</span> gyro_rate) {
+    angle_pitch = <span class="string">0.98f</span> * (angle_pitch + gyro_rate * dt)
+                + <span class="string">0.02f</span> * acc_angle;
+}</pre>
+
+  <p><strong>LQR 控制输出：</strong></p>
+  <pre><span class="keyword">int16_t</span> <span class="function">lqr_control</span>(<span class="keyword">float</span> pos, <span class="keyword">float</span> vel,
+                     <span class="keyword">float</span> angle, <span class="keyword">float</span> angle_vel) {
+    <span class="keyword">float</span> u = -(K1*pos + K2*vel + K3*angle + K4*angle_vel);
+    <span class="keyword">if</span> (u > PWM_MAX)  u = PWM_MAX;
+    <span class="keyword">if</span> (u < -PWM_MAX) u = -PWM_MAX;
+    <span class="keyword">return</span> (<span class="keyword">int16_t</span>)u;
+}</pre>
+
+  <p><strong>故障保护：</strong></p>
+  <ul>
+    <li>倾角超过 45° → 关闭 PWM（防止过流）</li>
+    <li>5 秒内未收到 MPU6050 数据 → 停机</li>
+    <li>电池电压低于 6.0V → LED 闪烁告警</li>
+  </ul>
+
+  <!-- 第 4 步 -->
+  <h3>第 4 步：C# 上位机开发 <span style="font-weight:400;color:var(--muted);font-size:0.9rem;">（预计 3-5 天）</span></h3>
+
+  <h4>4.1 核心功能</h4>
+  <ol>
+    <li><strong>串口通信</strong> — SerialPort 类，115200 bps，异步接收</li>
+    <li><strong>数据协议</strong>（自定义）：<br>
+      上行：<code>#A:1.23,V:0.45,P:0.12,D:2.34;</code><br>
+      下行：<code>$K:12.3,1.45,98.7,5.12;</code></li>
+    <li><strong>Chart 波形</strong> — 4 条曲线，滚动显示最后 5 秒数据</li>
+    <li><strong>在线调参</strong> — 滑动条绑定 K1-K4，拖动后自动下发到 STM32</li>
+    <li><strong>数据记录</strong> — 时间戳 + 四维状态，保存 CSV 供 MATLAB 分析</li>
+  </ol>
+
+  <!-- 第 5 步 -->
+  <h3>第 5 步：组装调试 <span style="font-weight:400;color:var(--muted);font-size:0.9rem;">（预计 3-5 天）</span></h3>
+
+  <h4>调试流程</h4>
+  <ol>
+    <li><strong>单模块测试</strong>：MPU6050 读数 → 编码器正反向 → PWM 输出</li>
+    <li><strong>开环测试</strong>：手扶着车，手动倾斜看电机方向对不对</li>
+    <li><strong>单一倾角环</strong>：只加 K3，手扶着找平衡感觉</li>
+    <li><strong>全状态 LQR</strong>：加上所有四项，尝试松手</li>
+    <li><strong>参数微调</strong>：通过上位机在线微调 K 值</li>
+  </ol>
+
+  <h4>常见问题排查</h4>
+  <table>
+    <tr><th>问题</th><th>可能原因</th><th>解决方法</th></tr>
+    <tr><td>低频振荡</td><td>K3 太大</td><td>减小 K3，增大 K4</td></tr>
+    <tr><td>高频抖动</td><td>K4 太大 / 传感器噪声</td><td>增强滤波，减小 K4</td></tr>
+    <tr><td>缓慢漂移</td><td>编码器积分漂移</td><td>忽略位移项或减小 K1</td></tr>
+    <tr><td>起不来</td><td>PWM 限幅太小</td><td>增大限幅或供电电压</td></tr>
+    <tr><td>偏一个方向倒</td><td>MPU6050 零点不准</td><td>重新校准陀螺仪零偏</td></tr>
+  </table>
+
+  <!-- 第 6 步 -->
+  <h3>第 6 步：MATLAB 数据分析 <span style="font-weight:400;color:var(--muted);font-size:0.9rem;">（预计 2-3 天）</span></h3>
+  <ol>
+    <li>导入 C# 上位机录制的 CSV 数据</li>
+    <li>与 Simulink 仿真曲线同图对比</li>
+    <li>分析差异来源：摩擦力、电机死区、建模简化、传感器延迟</li>
+  </ol>
+</div>
+
+<!-- 四、购买清单 -->
+<div class="card" id="parts">
+  <h2>四、购买清单</h2>
+
+  <h3>4.1 电子元件</h3>
+  <table>
+    <tr><th>#</th><th>元件</th><th>型号</th><th>数量</th><th>单价</th><th>渠道</th></tr>
+    <tr><td>1</td><td>主控板</td><td>STM32F103C8T6 最小系统板</td><td>2</td><td>2-3€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>2</td><td>姿态传感器</td><td>MPU6050（6轴）</td><td>2</td><td>2-3€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>3</td><td>编码器电机</td><td>JGA25-370 12V 1:30</td><td>2</td><td>5-6€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>4</td><td>电机驱动</td><td>TB6612FNG 双路</td><td>2</td><td>3-4€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>5</td><td>蓝牙模块</td><td>HC-05 主从一体</td><td>1</td><td>3-4€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>6</td><td>锂电池</td><td>18650 3.7V 2600mAh</td><td>4</td><td>2-3€</td><td>亚马逊 DE / Conrad</td></tr>
+    <tr><td>7</td><td>电池盒</td><td>18650 两串带开关</td><td>1</td><td>1-2€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>8</td><td>充电器</td><td>18650 双槽</td><td>1</td><td>5-8€</td><td>亚马逊 DE</td></tr>
+    <tr><td>9</td><td>杜邦线</td><td>公对公+公对母+母对母</td><td>1套</td><td>2-3€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>10</td><td>面包板</td><td>830 孔</td><td>1</td><td>2-3€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>11</td><td>排针排母</td><td>2.54mm 套装</td><td>1套</td><td>1€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>12</td><td>降压模块</td><td>LM2596 可调</td><td>2</td><td>2€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>13</td><td>热缩管</td><td>φ1.5-φ6 套装</td><td>1套</td><td>2€</td><td>AliExpress / 淘宝</td></tr>
+  </table>
+
+  <h3>4.2 机械材料</h3>
+  <table>
+    <tr><th>#</th><th>材料</th><th>规格</th><th>数量</th><th>单价</th><th>来源</th></tr>
+    <tr><td>14</td><td>3D 打印耗材</td><td>PLA 1.75mm</td><td>若干</td><td>-</td><td>学校工坊</td></tr>
+    <tr><td>15</td><td>螺丝螺母</td><td>M3 内六角套装</td><td>1套</td><td>5€</td><td>亚马逊 DE / Conrad</td></tr>
+    <tr><td>16</td><td>铜柱</td><td>M3 六角 10+20mm</td><td>若干</td><td>2€</td><td>AliExpress / 淘宝</td></tr>
+    <tr><td>17</td><td>扎带</td><td>2.5×100mm</td><td>若干</td><td>1€</td><td>亚马逊 DE</td></tr>
+    <tr><td>18</td><td>双面胶</td><td>3M 强力</td><td>1</td><td>2€</td><td>亚马逊 DE</td></tr>
+  </table>
+
+  <h3>4.3 工具</h3>
+  <table>
+    <tr><th>#</th><th>工具</th><th>用途</th></tr>
+    <tr><td>19</td><td>ST-Link V2 调试器</td><td>STM32 烧录调试</td></tr>
+    <tr><td>20</td><td>电烙铁 + 焊锡丝</td><td>焊接排针（可用插接替代）</td></tr>
+    <tr><td>21</td><td>万用表</td><td>测电压、查线路</td></tr>
+    <tr><td>22</td><td>螺丝刀套装</td><td>小型十字/一字</td></tr>
+  </table>
+</div>
+
+<!-- 五、软件清单 -->
+<div class="card" id="software">
+  <h2>五、软件清单</h2>
+  <table>
+    <tr><th>#</th><th>软件</th><th>版本</th><th>用途</th><th>备注</th></tr>
+    <tr><td>1</td><td>MATLAB</td><td>R2018b+</td><td>建模、仿真、控制设计、数据分析</td><td>需 Control System Toolbox</td></tr>
+    <tr><td>2</td><td>Simulink</td><td>随 MATLAB</td><td>控制系统仿真</td><td>已集成</td></tr>
+    <tr><td>3</td><td>SolidWorks</td><td>2018+</td><td>三维机械设计</td><td>学校教育版</td></tr>
+    <tr><td>4</td><td>STM32CubeIDE</td><td>最新版</td><td>固件编译、CubeMX 引脚配置</td><td>免费</td></tr>
+    <tr><td>5</td><td>Visual Studio</td><td>2022+</td><td>C# 上位机开发</td><td>Community 版免费</td></tr>
+    <tr><td>6</td><td>ST-Link Utility</td><td>最新版</td><td>烧录固件</td><td>免费</td></tr>
+    <tr><td>7</td><td>SSCOM / PuTTY</td><td>任意</td><td>串口调试助手</td><td>免费</td></tr>
+  </table>
+</div>
+
+<!-- 六、目录结构 -->
+<div class="card">
+  <h2>六、项目目录结构</h2>
+  <div class="arch-tree">D:\平衡车\
+├── 01-MATLAB建模\
+│   ├── dynamics_derivation.m     ← 动力学方程推导
+│   ├── lqr_design.m              ← LQR 控制器设计
+│   ├── simulation.slx            ← Simulink 仿真模型
+│   └── 物理参数测量表.txt
+│
+├── 02-SolidWorks设计\
+│   ├── balance_car_assembly.SLDASM
+│   ├── chassis.SLDPRT
+│   │   ...（零件图、工程图、STL 文件）
+│
+├── 03-嵌入式固件\
+│   └── Core\
+│       ├── main.c
+│       ├── mpu6050.c / .h
+│       ├── control.c / .h
+│       ├── encoder.c / .h
+│       ├── filter.c / .h
+│       └── uart.c / .h
+│
+├── 04-上位机\
+│   └── BalanceCarMonitor\
+│       ├── MainForm.cs
+│       ├── SerialPortHandler.cs
+│       ├── ChartManager.cs
+│       └── DataLogger.cs
+│
+├── 05-测试数据\
+│   ├── 仿真数据\
+│   └── 实测数据\
+│       ├── 直立测试.csv
+│       ├── 扰动测试.csv
+│       └── 分析报告.mlx
+│
+└── 06-照片视频\
+    ├── 实物照片\
+    └── 演示视频\</div>
+</div>
+
+<!-- 七、关键注意事项 -->
+<div class="card" id="notes">
+  <h2>七、关键注意事项</h2>
+  <ol>
+    <li><strong>MPU6050 方向</strong>：安装时 X 轴指向前进方向，Y 轴指向轮轴方向，Z 轴朝上</li>
+    <li><strong>重心越低越好</strong>：电池放最底层，重心低于轮轴越多控制越容易</li>
+    <li><strong>电机死区</strong>：L298N 驱动有较大死区（PWM &lt; 20% 不动），推荐 TB6612</li>
+    <li><strong>滤波必做</strong>：MPU6050 原始加速度计数据震动噪声大，必须滤波后使用</li>
+    <li><strong>安全第一</strong>：调试时用手扶着车，先确认电机方向正确再松手，失控时立即断电</li>
+    <li><strong>版本管理</strong>：每完成一个版本打 tag，固件和结构件同步存档</li>
+  </ol>
+</div>
+
+<div class="tip">
+  <strong>提示</strong> — 调试时用手扶着车体，先确认电机转动方向正确再松手。失控时立即断开电源，避免电机堵转过流烧毁驱动模块。
+</div>
+
+</div>
+
+<footer>
+  平衡车项目文档 · v1.0 · 2026-06-01
+</footer>
+
+</body>
+</html>
